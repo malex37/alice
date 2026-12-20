@@ -42,6 +42,7 @@ export const Task = z.object({
   completedAt: z.iso.datetime().nullable(),
   // Tasks stored before this field existed read as non-repeating.
   rescheduleConfig: RescheduleConfig.default(null),
+  parent: z.uuid().nullable().default(null),
 });
 export type Task = z.infer<typeof Task>;
 
