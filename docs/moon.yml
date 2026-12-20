@@ -8,7 +8,7 @@ toolchains:
 fileGroups:
   sources:
     - 'diagrams/**/*.ts'
-    - 'scripts/**/*.ts'
+    - 'scripts/**/*'
   configs:
     - 'package.json'
     - 'pnpm-lock.yaml'
@@ -20,6 +20,10 @@ tasks:
     command: node scripts/render-diagrams.ts
     inputs: ['@group(sources)', '@group(configs)']
     outputs: ['diagrams/*.svg']
+  # http://127.0.0.1:8790, with pan/zoom; open pages reload when an SVG changes.
+  serve:
+    command: node scripts/serve-diagrams.ts
+    preset: server
   typecheck:
     command: pnpm exec tsc -p tsconfig.json
     inputs: ['@group(sources)', '@group(configs)']

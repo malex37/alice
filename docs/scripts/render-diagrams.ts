@@ -1,6 +1,6 @@
 // Renders every docs/diagrams/<name>.ts to docs/diagrams/<name>.svg.
 // `--check` renders in memory and fails if a committed SVG is missing or stale.
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -26,14 +26,15 @@ for (const source of sources) {
   }
   const svg = stableIds(await module.default.render({ embedData: false }));
   const target = join(dir, source.replace(/\.ts$/, '.svg'));
+  const current = await readFile(target, 'utf8').catch(() => null);
+  if (current === svg) continue;
   if (check) {
-    const current = await readFile(target, 'utf8').catch(() => null);
-    if (current !== svg) {
-      stale++;
-      console.error(`stale: ${target} (run \`moon run docs:diagrams\`)`);
-    }
+    stale++;
+    console.error(`stale: ${target} (run \`moon run docs:diagrams\`)`);
   } else {
-    await writeFile(target, svg);
+    // Write then rename, so `docs:serve` never reads a half-written file.
+    await writeFile(`${target}.tmp`, svg);
+    await rename(`${target}.tmp`, target);
     console.log(`wrote ${target}`);
   }
 }

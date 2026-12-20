@@ -19,3 +19,6 @@ coverage/
 
 # moon
 .moon/cache/
+
+# Left behind if docs:diagrams is interrupted mid-write.
+docs/diagrams/*.tmp

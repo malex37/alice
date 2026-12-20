@@ -30,6 +30,18 @@ to `diagrams/<name>.svg`, which Markdown can embed:
 The first time, install the docs' own workspace with `pnpm --dir docs install`. Rendering
 needs no system Graphviz: diagrams-js bundles a WebAssembly build.
 
+### View them while you work
+
+```sh
+moon run docs:serve   # http://127.0.0.1:8790
+```
+
+It lists the rendered diagrams and opens each with pan and zoom: drag to pan, scroll or
+pinch to zoom around the pointer, and use the toolbar or the keys `+`, `-`, `0` (fit) and
+`1` (actual size). Double-click fits. An open page reloads a diagram whenever its SVG
+changes on disk, for example after `moon run docs:diagrams` in another terminal, and keeps
+your pan and zoom. Set `DIAGRAMS_HOST` or `DIAGRAMS_PORT` to change where it listens.
+
 ### Writing diagrams
 
 ```ts

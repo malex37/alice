@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Diagram</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bar: #f4f4f5;
+        --stage: #e4e4e7;
+        --text: #18181b;
+        --muted: #71717a;
+        --accent: #2563eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bar: #18181b;
+          --stage: #27272a;
+          --text: #f4f4f5;
+          --muted: #a1a1aa;
+          --accent: #60a5fa;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font:
+          14px system-ui,
+          sans-serif;
+        color: var(--text);
+        background: var(--stage);
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--bar);
+      }
+      header a {
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0 auto 0 0;
+        font-size: 1rem;
+      }
+      button {
+        font: inherit;
+        min-width: 2.25rem;
+        padding: 0.25rem 0.6rem;
+      }
+      #scale {
+        min-width: 3.5rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #status {
+        color: var(--muted);
+      }
+      #status.flash {
+        color: var(--accent);
+      }
+      #stage {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        cursor: grab;
+        touch-action: none;
+      }
+      #stage.dragging {
+        cursor: grabbing;
+      }
+      #diagram {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        background: white;
+        box-shadow: 0 1px 8px rgb(0 0 0 / 0.25);
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      #missing {
+        margin: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">All diagrams</a>
+      <h1 id="name"></h1>
+      <span id="status"></span>
+      <button id="zoom-out" title="Zoom out (-)">−</button>
+      <span id="scale"></span>
+      <button id="zoom-in" title="Zoom in (+)">+</button>
+      <button id="fit" title="Fit to window (0, or double-click)">Fit</button>
+      <button id="actual" title="Actual size (1)">1:1</button>
+    </header>
+    <main id="stage">
+      <img id="diagram" alt="" draggable="false" />
+      <p id="missing" hidden>
+        This diagram's SVG is missing. Run <code>moon run docs:diagrams</code>.
+      </p>
+    </main>
+    <script>
+      const name = decodeURIComponent(location.pathname.split('/').pop());
+      const stage = document.getElementById('stage');
+      const img = document.getElementById('diagram');
+      const status = document.getElementById('status');
+      document.getElementById('name').textContent = name;
+      document.title = `${name} · Diagram`;
+      img.alt = name;
+
+      // View state: the image's top-left corner on screen, and its scale.
+      let view = { x: 0, y: 0, scale: 1 };
+      let fitted = true; // Keep fitting on resize until the user pans or zooms.
+      const MIN = 0.05;
+      const MAX = 20;
+
+      function apply() {
+        img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+        document.getElementById('scale').textContent = `${Math.round(view.scale * 100)}%`;
+      }
+
+      function fit() {
+        const pad = 24;
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return;
+        const scale = Math.min(
+          (stage.clientWidth - pad * 2) / w,
+          (stage.clientHeight - pad * 2) / h,
+          MAX,
+        );
+        view = {
+          scale,
+          x: (stage.clientWidth - w * scale) / 2,
+          y: (stage.clientHeight - h * scale) / 2,
+        };
+        fitted = true;
+        apply();
+      }
+
+      // Zoom by `factor`, keeping the point (cx, cy) on screen fixed.
+      function zoomAt(factor, cx, cy) {
+        const scale = Math.min(MAX, Math.max(MIN, view.scale * factor));
+        const k = scale / view.scale;
+        view = { scale, x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k };
+        fitted = false;
+        apply();
+      }
+      const zoomCenter = (factor) => zoomAt(factor, stage.clientWidth / 2, stage.clientHeight / 2);
+
+      function actualSize() {
+        zoomCenter(1 / view.scale);
+      }
+
+      stage.addEventListener(
+        'wheel',
+        (event) => {
+          event.preventDefault();
+          const rect = stage.getBoundingClientRect();
+          // Trackpad pinches arrive as small ctrlKey wheel steps; mouse wheels as large ones.
+          const step = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+          zoomAt(
+            Math.exp(-step * (event.ctrlKey ? 0.01 : 0.002)),
+            event.clientX - rect.left,
+            event.clientY - rect.top,
+          );
+        },
+        { passive: false },
+      );
+
+      let drag = null;
+      stage.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX - view.x, y: event.clientY - view.y };
+        stage.setPointerCapture(event.pointerId);
+        stage.classList.add('dragging');
+      });
+      stage.addEventListener('pointermove', (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        view.x = event.clientX - drag.x;
+        view.y = event.clientY - drag.y;
+        fitted = false;
+        apply();
+      });
+      const endDrag = () => {
+        drag = null;
+        stage.classList.remove('dragging');
+      };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+      stage.addEventListener('dblclick', fit);
+
+      document.getElementById('zoom-in').onclick = () => zoomCenter(1.25);
+      document.getElementById('zoom-out').onclick = () => zoomCenter(0.8);
+      document.getElementById('fit').onclick = fit;
+      document.getElementById('actual').onclick = actualSize;
+      addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === '+' || event.key === '=') zoomCenter(1.25);
+        else if (event.key === '-') zoomCenter(0.8);
+        else if (event.key === '0') fit();
+        else if (event.key === '1') actualSize();
+      });
+      addEventListener('resize', () => fitted && fit());
+
+      // Load into a fresh Image first, so a reload swaps in only a complete diagram and the
+      // view (pan and zoom) stays where it was.
+      let first = true;
+      function load(reason) {
+        const url = `/svg/${encodeURIComponent(name)}.svg?v=${Date.now()}`;
+        const next = new Image();
+        next.onload = () => {
+          img.src = url;
+          img.hidden = false;
+          document.getElementById('missing').hidden = true;
+          img.decode().finally(() => {
+            if (first || fitted) fit();
+            else apply();
+            first = false;
+          });
+          if (reason) {
+            status.textContent = `${reason} ${new Date().toLocaleTimeString()}`;
+            status.classList.add('flash');
+            setTimeout(() => status.classList.remove('flash'), 1500);
+          }
+        };
+        next.onerror = () => {
+          img.hidden = true;
+          document.getElementById('missing').hidden = false;
+        };
+        next.src = url;
+      }
+      load('');
+
+      const events = new EventSource('/events');
+      let lost = false;
+      events.onmessage = (event) => {
+        if (event.data === name) load('Updated');
+      };
+      // After the server restarts, catch up on anything that changed meanwhile.
+      events.onerror = () => {
+        lost = true;
+        status.textContent = 'Reconnecting…';
+      };
+      events.onopen = () => {
+        if (lost) load('Reconnected');
+        lost = false;
+      };
+    </script>
+  </body>
+</html>
