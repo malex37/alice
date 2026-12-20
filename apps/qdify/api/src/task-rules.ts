@@ -24,6 +24,8 @@ export function applyPatch(task: Task, patch: UpdateTask, now = new Date()): Tas
     status,
     priority: patch.priority ?? task.priority,
     dueDate: patch.dueDate === undefined ? task.dueDate : patch.dueDate,
+    rescheduleConfig:
+      patch.rescheduleConfig === undefined ? task.rescheduleConfig : patch.rescheduleConfig,
     updatedAt: timestamp,
     completedAt: status === 'open' ? null : (task.completedAt ?? timestamp),
   };

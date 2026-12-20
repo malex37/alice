@@ -16,6 +16,7 @@ const input = (overrides: Partial<CreateTask> = {}): CreateTask => ({
   status: 'open',
   priority: 'normal',
   dueDate: null,
+  rescheduleConfig: null,
   ...overrides,
 });
 
@@ -49,6 +50,14 @@ function contract(name: string, open: () => Promise<Harness>, after?: () => Prom
       expect(await h.store.get(task.id)).toBeNull();
       expect(await h.store.delete(task.id)).toBe(false);
       expect(await h.store.update(task.id, { title: 'C' })).toBeNull();
+    });
+
+    it('round-trips the reschedule config', async () => {
+      const rescheduleConfig = { interval: 86_400, autoMode: true };
+      const task = await h.store.create(input({ rescheduleConfig }));
+      expect((await h.store.get(task.id))?.rescheduleConfig).toEqual(rescheduleConfig);
+      await h.store.update(task.id, { rescheduleConfig: null });
+      expect((await h.store.get(task.id))?.rescheduleConfig).toBeNull();
     });
 
     it('lists newest first and filters by status', async () => {

@@ -1,5 +1,5 @@
 // Types only, so zod stays out of the browser bundle.
-import type { CreateTaskInput, Task, UpdateTask } from '@alice/qdify-shared';
+import type { CreateTaskInput, Task, UpdateTaskInput } from '@alice/qdify-shared';
 
 const TOKEN_KEY = 'qdify.token';
 
@@ -29,6 +29,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const api = {
   list: () => request<Task[]>('GET', '/tasks'),
   create: (input: CreateTaskInput) => request<Task>('POST', '/tasks', input),
-  update: (id: string, patch: UpdateTask) => request<Task>('PATCH', `/tasks/${id}`, patch),
+  update: (id: string, patch: UpdateTaskInput) => request<Task>('PATCH', `/tasks/${id}`, patch),
   remove: (id: string) => request<void>('DELETE', `/tasks/${id}`),
 };

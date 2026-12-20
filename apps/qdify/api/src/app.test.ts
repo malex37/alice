@@ -68,6 +68,36 @@ describe('tasks', () => {
     expect((await patch({ status: 'open' })).completedAt).toBeNull();
   });
 
+  it('stores, keeps, replaces and clears the reschedule config', async () => {
+    const app = await setup();
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/tasks',
+      payload: { title: 'Water plants', rescheduleConfig: { interval: 604_800 } },
+    });
+    expect(created.json().rescheduleConfig).toEqual({ interval: 604_800, autoMode: false });
+    const url = `/api/tasks/${created.json().id}`;
+    const patch = async (payload: object) =>
+      app.inject({ method: 'PATCH', url, payload }).then((res) => res.json());
+
+    expect((await patch({ title: 'Water the plants' })).rescheduleConfig).toEqual({
+      interval: 604_800,
+      autoMode: false,
+    });
+    expect(await patch({ rescheduleConfig: { interval: 3600, autoMode: true } })).toMatchObject({
+      rescheduleConfig: { interval: 3600, autoMode: true },
+    });
+    expect((await patch({ rescheduleConfig: null })).rescheduleConfig).toBeNull();
+
+    const bad = await app.inject({
+      method: 'PATCH',
+      url,
+      payload: { rescheduleConfig: { interval: 0 } },
+    });
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().issues[0].path).toBe('rescheduleConfig.interval');
+  });
+
   it('filters by status', async () => {
     const app = await setup();
     for (const status of ['open', 'done']) {

@@ -100,14 +100,14 @@ instead of looking up your AWS profile.
 
 ## API
 
-| Route                   | Notes                                                        |
-| ----------------------- | ------------------------------------------------------------ |
-| `GET /api/health`       | Public                                                       |
-| `GET /api/tasks`        | Optional `?status=open` or `?status=done`                    |
-| `POST /api/tasks`       | `title` is required                                          |
-| `GET /api/tasks/:id`    |                                                              |
-| `PATCH /api/tasks/:id`  | Omitted fields are kept; `null` clears `notes` and `dueDate` |
-| `DELETE /api/tasks/:id` |                                                              |
+| Route                   | Notes                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `GET /api/health`       | Public                                                                           |
+| `GET /api/tasks`        | Optional `?status=open` or `?status=done`                                        |
+| `POST /api/tasks`       | `title` is required                                                              |
+| `GET /api/tasks/:id`    |                                                                                  |
+| `PATCH /api/tasks/:id`  | Omitted fields are kept; `null` clears `notes`, `dueDate` and `rescheduleConfig` |
+| `DELETE /api/tasks/:id` |                                                                                  |
 
 ## More
 
