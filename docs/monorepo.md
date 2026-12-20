@@ -27,7 +27,7 @@
 ## pnpm workspaces
 
 There is one workspace per app (or infra project), at `apps/<app>`, each with its own
-lockfile.
+lockfile. `docs` has its own too, for diagrams-js (see [README.md](README.md)).
 
 - **New package in qdify:** add it to `apps/qdify/pnpm-workspace.yaml`, use `catalog:` for
   the shared tool versions, tag it `qdify-pnpm` in its `moon.yml`, then run

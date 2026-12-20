@@ -6,6 +6,7 @@ projects:
     - 'apps/*/*/moon.yml'
     - 'libs/*/moon.yml'
     - 'infra/*/moon.yml'
+    - 'docs/moon.yml'
 
 vcs:
   client: git

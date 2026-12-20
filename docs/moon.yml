@@ -1,0 +1,29 @@
+id: docs
+# Own tasks only: the shared TypeScript tasks expect src/, a build and vitest.
+language: unknown
+layer: configuration
+stack: infrastructure
+toolchains:
+  default: system
+fileGroups:
+  sources:
+    - 'diagrams/**/*.ts'
+    - 'scripts/**/*.ts'
+  configs:
+    - 'package.json'
+    - 'pnpm-lock.yaml'
+    - 'pnpm-workspace.yaml'
+    - 'tsconfig.json'
+tasks:
+  # Writes diagrams/<name>.svg next to each diagrams/<name>.ts. Commit both.
+  diagrams:
+    command: node scripts/render-diagrams.ts
+    inputs: ['@group(sources)', '@group(configs)']
+    outputs: ['diagrams/*.svg']
+  typecheck:
+    command: pnpm exec tsc -p tsconfig.json
+    inputs: ['@group(sources)', '@group(configs)']
+  # Fails when a committed SVG doesn't match its source.
+  test:
+    command: node scripts/render-diagrams.ts --check
+    inputs: ['@group(sources)', '@group(configs)', 'diagrams/*.svg']

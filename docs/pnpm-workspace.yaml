@@ -1,0 +1,7 @@
+# The docs' own workspace (one package), so the repo root stays language-neutral.
+packages:
+  - '.'
+
+# sharp is diagrams-js's optional PNG exporter; the docs only render SVG.
+ignoredBuiltDependencies:
+  - sharp

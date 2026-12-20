@@ -27,6 +27,7 @@ including moon. The root is language-neutral: each app owns its package workspac
 | `qdify-web`           | `apps/qdify/web`           | React + Tailwind CSS web UI      |
 | `qdify-homeassistant` | `apps/qdify/homeassistant` | Home Assistant to-do integration |
 | `infra-aws`           | `infra/aws`                | AWS CDK plan (no code yet)       |
+| `docs`                | `docs`                     | Docs; diagrams as code           |
 
 ## Setup
 
@@ -111,6 +112,7 @@ instead of looking up your AWS profile.
 
 ## More
 
+- [Docs and architecture diagrams](docs/README.md)
 - [Adding a project in any language](docs/monorepo.md)
 - [Restructuring for TypeScript libraries shared across apps](docs/IN_CASE_OF_LIB.md)
 - [Home Assistant integration](apps/qdify/homeassistant/README.md)
